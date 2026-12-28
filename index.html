@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hearthside CRM Mobile</title>
+<meta name="description" content="Hearthside CRM mobile companion with Brokerage Hub for McMahan Realty Group.">
+<meta name="theme-color" content="#0f2342">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hearthside">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" href="icons/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-192.png?v=2" alt="" class="brand-icon">
+      <div>
+        <div class="brand-title">Hearthside <span>Mobile</span></div>
+        <div class="brand-sub" id="brandSub">McMahan Realty Group</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSync" aria-label="Sync with Google Sheet" title="Sync">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.47.47 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="install-banner" id="installBanner" hidden>
+    <img src="icons/icon-192.png?v=2" alt="">
+    <div class="ib-text"><strong>Install Hearthside on your phone</strong><span>Add it to your home screen for one-tap access.</span></div>
+    <button class="btn gold small" id="btnInstall">Install</button>
+    <button class="ib-close" id="btnInstallDismiss" aria-label="Dismiss install banner">&times;</button>
+  </div>
+
+  <main id="main">
+    <!-- FOLLOW-UPS -->
+    <section class="view" id="view-followups" aria-labelledby="h-followups">
+      <div class="view-head">
+        <h1 id="h-followups">Follow-Ups</h1>
+        <p class="muted" id="todayLabel"></p>
+      </div>
+      <div class="sample-banner" id="sampleBanner" hidden>
+        <span><strong>Sample data</strong> shown for demo. Connect your Hearthside Google Sheet in Settings, or clear samples.</span>
+        <button class="btn ghost small" id="btnClearSamples">Clear</button>
+      </div>
+      <div class="stat-row" id="fuStats"></div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input type="search" id="fuSearch" placeholder="Search name, phone, area, notes…" autocomplete="off" aria-label="Search follow-ups">
+      </div>
+      <div class="pills" role="tablist" aria-label="Follow-up filter">
+        <button class="pill" data-filter="overdue" role="tab">Overdue <span class="count" id="cntOverdue">0</span></button>
+        <button class="pill active" data-filter="today" role="tab">Due Today <span class="count" id="cntToday">0</span></button>
+        <button class="pill" data-filter="all" role="tab">All <span class="count" id="cntAll">0</span></button>
+      </div>
+      <div class="list" id="fuList"></div>
+    </section>
+
+    <!-- ADD LEAD -->
+    <section class="view" id="view-lead" hidden aria-labelledby="h-lead">
+      <div class="view-head">
+        <h1 id="h-lead">New Lead</h1>
+        <p class="muted">10-second mobile lead capture</p>
+      </div>
+      <form class="card form" id="leadForm" novalidate>
+        <label class="field"><span>Name <em>*</em></span><input type="text" id="lName" autocomplete="name" placeholder="First and last name" required></label>
+        <div class="two">
+          <label class="field"><span>Phone</span><input type="tel" id="lPhone" autocomplete="tel" inputmode="tel" placeholder="618-555-0100"></label>
+          <label class="field"><span>Email</span><input type="email" id="lEmail" autocomplete="email" inputmode="email" placeholder="name@email.com"></label>
+        </div>
+        <div class="field"><span>Type</span>
+          <div class="seg" id="lType" data-value="Buyer">
+            <button type="button" data-v="Buyer" class="active">Buyer</button>
+            <button type="button" data-v="Seller">Seller</button>
+            <button type="button" data-v="Military PCS">Military PCS</button>
+            <button type="button" data-v="Investor">Investor</button>
+          </div>
+        </div>
+        <div class="field"><span>Source</span>
+          <div class="seg wrap" id="lSource" data-value="PCS Map">
+            <button type="button" data-v="PCS Map" class="active">PCS Map</button>
+            <button type="button" data-v="Facebook">Facebook</button>
+            <button type="button" data-v="Referral">Referral</button>
+            <button type="button" data-v="Open House">Open House</button>
+            <button type="button" data-v="Website">Website</button>
+          </div>
+        </div>
+        <div class="field"><span>Priority</span>
+          <div class="seg prio" id="lPriority" data-value="Warm">
+            <button type="button" data-v="Hot" class="hot">Hot</button>
+            <button type="button" data-v="Warm" class="warm active">Warm</button>
+            <button type="button" data-v="Cold" class="cold">Cold</button>
+          </div>
+        </div>
+        <div class="two">
+          <label class="field"><span>Property / Area</span><input type="text" id="lArea" placeholder="e.g. Mascoutah, IL"></label>
+          <label class="field"><span>Est. Price</span><input type="text" id="lPrice" inputmode="numeric" placeholder="$300,000"></label>
+        </div>
+        <label class="field"><span>Quick Note</span><textarea id="lNote" rows="3" placeholder="Timeline, needs, how you met…"></textarea></label>
+        <label class="field"><span>Next Follow-Up</span><input type="date" id="lNext"></label>
+        <p class="form-error" id="leadError" hidden></p>
+        <button type="submit" class="btn gold big" id="btnSaveLead">Save Lead</button>
+        <p class="muted center small-text" id="leadSyncHint"></p>
+      </form>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="view" id="view-pipeline" hidden aria-labelledby="h-pipeline">
+      <div class="view-head">
+        <h1 id="h-pipeline">Pipeline</h1>
+        <p class="muted">Tap ➜ to move a lead to the next stage</p>
+      </div>
+      <div class="card summary" id="pipeSummary"></div>
+      <div class="stage-strip" id="stageStrip"></div>
+      <div id="pipeGroups"></div>
+    </section>
+
+    <!-- BROKERAGE -->
+    <section class="view" id="view-brokerage" hidden aria-labelledby="h-brokerage">
+      <div class="view-head">
+        <h1 id="h-brokerage">Brokerage Hub</h1>
+        <p class="muted" id="brokerageSub">McMahan Realty Group · Metro East Illinois</p>
+      </div>
+
+      <h2 class="section-title">Quick Launch</h2>
+      <div class="launch-grid" id="launchGrid"></div>
+
+      <h2 class="section-title">Commission Split Calculator</h2>
+      <div class="card calc" id="calcCard">
+        <div class="two">
+          <label class="field"><span>Sale Price</span><div class="money"><b>$</b><input type="text" id="cPrice" inputmode="decimal" value="350,000"></div></label>
+          <label class="field"><span>Commission %</span><div class="money suffix"><input type="text" id="cPct" inputmode="decimal" value="2.5"><b>%</b></div></label>
+        </div>
+        <div class="two">
+          <label class="field"><span>Agent Split %</span><div class="money suffix"><input type="text" id="cSplit" inputmode="decimal" value="100"><b>%</b></div></label>
+          <label class="field"><span>Transaction / Admin Fee</span><div class="money"><b>$</b><input type="text" id="cFee" inputmode="decimal" value="0"></div></label>
+        </div>
+        <div class="split-presets" id="splitPresets">
+          <button type="button" data-s="100" class="active">100% (Broker)</button>
+          <button type="button" data-s="80">80 / 20</button>
+          <button type="button" data-s="70">70 / 30</button>
+          <button type="button" data-s="60">60 / 40</button>
+        </div>
+        <label class="check"><input type="checkbox" id="cFeeFromAgent"> Deduct fee from agent's share (otherwise from brokerage share)</label>
+        <div class="calc-out">
+          <div class="co"><span>Gross Commission</span><strong id="cGross">$0</strong></div>
+          <div class="co agent"><span>Agent Net</span><strong id="cAgent">$0</strong></div>
+          <div class="co broker"><span>Brokerage Net</span><strong id="cBroker">$0</strong></div>
+        </div>
+        <p class="muted small-text" id="cNote"></p>
+      </div>
+
+      <h2 class="section-title">Team &amp; Key Contacts</h2>
+      <div class="list" id="contactList"></div>
+      <button class="btn outline big" id="btnAddContact">+ Add Contact (title, lender, inspector…)</button>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button class="tab active" data-view="followups"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.91V4a1 1 0 0 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span>Follow-Ups</span><i class="badge" id="tabBadge" hidden>0</i></button>
+    <button class="tab" data-view="lead"><svg viewBox="0 0 24 24"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>+ Lead</span></button>
+    <button class="tab" data-view="pipeline"><svg viewBox="0 0 24 24"><path d="M3 4h18v3H3zm3 6h12v3H6zm3 6h6v3H9z"/></svg><span>Pipeline</span></button>
+    <button class="tab" data-view="brokerage"><svg viewBox="0 0 24 24"><path d="M12 3 2 9v2h20V9L12 3zM4 12v7H2v2h20v-2h-2v-7h-2v7h-3v-7h-2v7h-2v-7H9v7H6v-7H4z"/></svg><span>Brokerage</span></button>
+  </nav>
+</div>
+
+<!-- LOG / COMPLETE DRAWER -->
+<div class="scrim" id="scrim" hidden></div>
+<div class="drawer" id="logDrawer" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
+  <div class="drawer-handle"></div>
+  <div class="drawer-head">
+    <div><h2 id="logTitle">Log Note</h2><p class="muted" id="logSub"></p></div>
+    <button class="icon-btn dark" id="logClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="drawer-body">
+    <div class="quick-actions" id="logQuick"></div>
+    <div class="field"><span>Action</span>
+      <div class="seg wrap" id="logAction" data-value="Called">
+        <button type="button" data-v="Called" class="active">Called</button>
+        <button type="button" data-v="Texted">Texted</button>
+        <button type="button" data-v="Emailed">Emailed</button>
+        <button type="button" data-v="Left Voicemail">Voicemail</button>
+        <button type="button" data-v="Showing">Showing</button>
+        <button type="button" data-v="Met in Person">Met</button>
+        <button type="button" data-v="Note">Note</button>
+      </div>
+    </div>
+    <label class="field"><span>Result</span>
+      <select id="logResult">
+        <option>Spoke - Interested</option><option>No Answer</option><option>Left Message</option><option>Spoke - Not Ready</option><option>Replied</option><option>Appointment Set</option><option>Sent</option><option>Not Interested</option><option>Other</option>
+      </select>
+    </label>
+    <label class="field"><span>Note</span><textarea id="logNote" rows="3" placeholder="What happened? Next step?"></textarea></label>
+    <label class="field"><span>Next Follow-Up Date</span><input type="date" id="logNext"></label>
+    <div class="next-presets" id="nextPresets">
+      <button type="button" data-d="1">Tomorrow</button><button type="button" data-d="3">+3 days</button><button type="button" data-d="7">+1 week</button><button type="button" data-d="30">+30 days</button>
+    </div>
+    <div class="two">
+      <button class="btn outline big" id="btnLogSave">Save Log</button>
+      <button class="btn gold big" id="btnLogComplete">Complete Follow-Up</button>
+    </div>
+    <h3 class="section-title">Activity Log</h3>
+    <ul class="timeline" id="logTimeline"></ul>
+  </div>
+</div>
+
+<!-- ADD CONTACT DRAWER -->
+<div class="drawer" id="contactDrawer" role="dialog" aria-modal="true" aria-labelledby="ctTitle" hidden>
+  <div class="drawer-handle"></div>
+  <div class="drawer-head"><h2 id="ctTitle">Add Contact</h2><button class="icon-btn dark" id="ctClose" aria-label="Close">&times;</button></div>
+  <div class="drawer-body">
+    <form id="contactForm" class="form">
+      <label class="field"><span>Name <em>*</em></span><input type="text" id="ctName" required></label>
+      <label class="field"><span>Role / Company</span><input type="text" id="ctRole" placeholder="e.g. Title Company, Lender, Inspector"></label>
+      <div class="two">
+        <label class="field"><span>Phone</span><input type="tel" id="ctPhone" inputmode="tel"></label>
+        <label class="field"><span>Email</span><input type="email" id="ctEmail" inputmode="email"></label>
+      </div>
+      <button type="submit" class="btn gold big">Save Contact</button>
+    </form>
+  </div>
+</div>
+
+<!-- SETTINGS DRAWER -->
+<div class="drawer tall" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+  <div class="drawer-handle"></div>
+  <div class="drawer-head"><div><h2 id="setTitle">Settings &amp; Google Sheet Sync</h2><p class="muted">Connect this app to your Hearthside CRM sheet</p></div><button class="icon-btn dark" id="setClose" aria-label="Close">&times;</button></div>
+  <div class="drawer-body">
+    <div class="sync-status" id="syncStatus"></div>
+    <label class="field"><span>Google Apps Script Web App URL</span><input type="url" id="setUrl" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocomplete="off"></label>
+    <label class="field"><span>Sync Key <small class="muted">(optional, must match the script)</small></span><input type="password" id="setKey" autocomplete="off" placeholder="Leave blank if not set"></label>
+    <div class="two">
+      <button class="btn outline big" id="btnTestConn">Test Connection</button>
+      <button class="btn gold big" id="btnSaveSync">Save &amp; Sync</button>
+    </div>
+    <button class="btn ghost big" id="btnDisconnect" hidden>Disconnect Google Sheet</button>
+
+    <h3 class="section-title">Setup Instructions</h3>
+    <div class="card steps">
+      <ol>
+        <li>Open your Hearthside CRM Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
+        <li>Add a new script file named <code>HearthsideMobileSync</code> and paste in <a href="HearthsideMobileSync.gs" target="_blank" rel="noopener">HearthsideMobileSync.gs</a>. If you already run an intake <code>doPost</code>, keep it and rename per the note at the top of the file.</li>
+        <li><strong>Deploy → New deployment → Web app</strong>: Execute as <em>Me</em>, access <em>Anyone</em>. Copy the <code>/exec</code> URL.</li>
+        <li>Paste the URL above and tap <strong>Save &amp; Sync</strong>.</li>
+      </ol>
+      <div class="two">
+        <a class="btn outline" href="setup.html" target="_blank" rel="noopener">View Full Instructions</a>
+        <button class="btn outline" id="btnCopyScript">Copy Script</button>
+      </div>
+      <p class="muted small-text">Sync reads the Leads tab and writes new leads, follow-up log entries, and status changes. It never deletes rows.</p>
+    </div>
+
+    <h3 class="section-title">Brokerage</h3>
+    <label class="field"><span>Brokerage Name</span><input type="text" id="setBrokerage"></label>
+    <label class="field"><span>MRG Office Policy Manual link</span><input type="url" id="setPolicy" placeholder="Paste a Google Drive / PDF link" inputmode="url"></label>
+    <label class="field"><span>Your Name (for new leads' Assigned To)</span><input type="text" id="setAgent"></label>
+
+    <h3 class="section-title">Sample Data</h3>
+    <div class="two">
+      <button class="btn outline" id="btnToggleSamples">Hide Samples</button>
+      <button class="btn danger" id="btnClearSamples2">Clear Sample Data</button>
+    </div>
+    <button class="btn ghost big" id="btnRestoreSamples">Restore Sample Data</button>
+
+    <h3 class="section-title">App</h3>
+    <button class="btn outline big" id="btnInstallSettings">Install on Phone</button>
+    <p class="muted small-text center" id="appVersion">Hearthside CRM Mobile Companion · v1.0</p>
+  </div>
+</div>
+
+<!-- INSTALL MODAL -->
+<div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="instTitle" hidden>
+  <div class="modal-card">
+    <button class="icon-btn dark modal-close" id="instClose" aria-label="Close">&times;</button>
+    <img src="icons/icon-192.png?v=2" alt="" class="modal-icon">
+    <h2 id="instTitle">Install Hearthside on your phone</h2>
+    <div id="instAndroid" hidden>
+      <p>Tap <strong>Install</strong> to add Hearthside Mobile to your home screen.</p>
+      <button class="btn gold big" id="instNative">Install</button>
+    </div>
+    <div id="instIOS" hidden>
+      <p>In <strong>Safari</strong>:</p>
+      <ol class="ios-steps">
+        <li>Tap the <strong>Share</strong> button <svg viewBox="0 0 24 24" class="inline-ico"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h3v2H6v11h12V10h-3V8h3a2 2 0 0 1 2 2z"/></svg> at the bottom of the screen.</li>
+        <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong>. Hearthside appears with your apps.</li>
+      </ol>
+    </div>
+    <div id="instOther" hidden>
+      <p>Open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. On desktop Chrome or Edge, click the install icon in the address bar.</p>
+    </div>
+    <div id="instDone" hidden><p>Hearthside Mobile is installed. Open it from your home screen.</p></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

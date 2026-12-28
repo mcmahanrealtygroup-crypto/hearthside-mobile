@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearthside Mobile · Google Sheet Sync Setup</title>
+<link rel="icon" type="image/png" href="icons/favicon-32.png?v=2">
+<style>
+body{margin:0;background:#f3f5f9;color:#14213a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+header{background:#0f2342;color:#fff;padding:22px 18px}header h1{margin:0;font-size:22px}header span{color:#f5c518}
+main{max-width:720px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(15,35,66,.06)}
+h2{font-size:17px;color:#0f2342;margin-top:0}code{background:#eef1f6;padding:1px 6px;border-radius:5px}
+a.btn{display:inline-block;background:#f5c518;color:#0f2342;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:12px;margin:4px 6px 4px 0}
+a.btn.alt{background:#fff;border:1px solid #cfd6e4}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e4e8f0;padding:6px;text-align:left;vertical-align:top}
+</style></head><body>
+<header><h1>Hearthside <span>Mobile</span> · Google Sheet Sync Setup</h1></header>
+<main>
+<div class="card"><h2>Connect the app to your Hearthside CRM sheet</h2>
+<ol>
+<li>Open your Hearthside CRM Google Sheet (for McMahan Realty Group: <em>MRG_Patrick_McMahan_CRM</em>) and choose <strong>Extensions → Apps Script</strong>.</li>
+<li>In the Apps Script editor click <strong>+</strong> → <strong>Script</strong>, name it <code>HearthsideMobileSync</code>, and paste the contents of <a href="HearthsideMobileSync.gs" target="_blank">HearthsideMobileSync.gs</a>. Click <strong>Save</strong>.</li>
+<li>Click <strong>Deploy → New deployment</strong>, choose type <strong>Web app</strong>. Set <em>Execute as</em> to <strong>Me</strong> and <em>Who has access</em> to <strong>Anyone</strong>. Click <strong>Deploy</strong> and approve the permissions.</li>
+<li>Copy the <strong>Web app URL</strong> (it ends in <code>/exec</code>).</li>
+<li>Open Hearthside Mobile, tap the <strong>⚙ Settings</strong> icon, paste the URL, then tap <strong>Test Connection</strong> and <strong>Save &amp; Sync</strong>.</li>
+<li>Tap <strong>Clear Sample Data</strong> in Settings once your real leads appear.</li>
+</ol>
+<a class="btn" href="HearthsideMobileSync.gs" target="_blank">Open the Apps Script file</a>
+<a class="btn alt" href="./">Back to the app</a>
+</div>
+<div class="card"><h2>What syncs</h2>
+<table><tr><th>App action</th><th>Google Sheet effect</th></tr>
+<tr><td>Pull / Sync</td><td>Reads the <code>Leads</code> tab (skips contacts and Test rows) and each lead's <code>Follow Up Log</code> entries.</td></tr>
+<tr><td>+ Lead</td><td>Adds a row to <code>Leads</code> with the next <code>Lead ID</code> (L-####), Status <em>New</em>, and your entries. Military PCS leads are saved as Lead Type <em>Buyer</em> with a "Military PCS" note.</td></tr>
+<tr><td>Log Note / Complete</td><td>Appends a row to <code>Follow Up Log</code> and updates <code>Last Contact</code> and <code>Next Follow-Up</code> on the lead.</td></tr>
+<tr><td>Pipeline advance</td><td>Updates the lead's <code>Status</code> (Showing/Active → <em>Showing/Consultation</em>) and logs a Stage Change.</td></tr>
+</table>
+<p>The script never deletes rows and never writes to formula columns. Changes made offline are queued on the phone and sent when you're back online.</p>
+</div>
+<div class="card"><h2>Notes</h2>
+<ul>
+<li>If your Apps Script project already has a <code>doGet</code> or <code>doPost</code> (for example website intake), follow the forwarding note at the top of the script file.</li>
+<li>For extra protection, set <code>SYNC_KEY</code> in the script and enter the same key in Settings.</li>
+<li>Anyone who has the Web app URL can read and update leads, so keep it private.</li>
+</ul></div>
+</main></body></html>
