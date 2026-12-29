@@ -1,10 +1,11 @@
 /* Hearthside CRM Mobile — offline app shell */
-var CACHE = 'hearthside-mobile-v1.1.0-mrg-logo';
+var CACHE = 'hearthside-mobile-v1.2.0-transfer';
 var SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './hs-import.js',
   './manifest.webmanifest',
   './setup.html',
   './HearthsideMobileSync.gs',

@@ -640,6 +640,14 @@
 
   calc();
   showView((location.hash || '#followups').slice(1));
+  if (window.__hsImportResult) {
+    var hsImp = window.__hsImportResult; window.__hsImportResult = null;
+    setTimeout(function () {
+      if (hsImp.connection && !hsImp.keptExistingConnection) toast('Connection transferred');
+      else if (hsImp.connection) toast('Your saved phone data was transferred');
+      else if (hsImp.data) toast('Your saved phone data was transferred');
+    }, 600);
+  }
   if (state.settings.scriptUrl) syncNow(false);
 
   if ('serviceWorker' in navigator) {
